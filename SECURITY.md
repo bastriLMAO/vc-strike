@@ -23,3 +23,25 @@ VC-Strike is an authorized security-assessment tool containing validation logic 
 - Remove all assessment artifacts and restore changed accounts.
 - Protect logs, reports, exported VMs, and credential files as sensitive data.
 - Follow applicable criminal, civil, privacy, and contractual requirements.
+
+## Accidental secret or customer-data exposure
+
+Treat a committed credential, target list, customer identifier, exported VM,
+local user path, or unsanitized report as a security incident.
+
+1. Revoke or rotate real credentials immediately.
+2. Remove the material from the current branch.
+3. Preserve the relevant audit information.
+4. Assess whether Git-history rewriting and GitHub cache/support escalation are
+   required.
+5. Notify affected data owners under the applicable incident process.
+
+Deleting a file in a later commit does not remove it from Git history.
+
+## Distribution and licence questions
+
+The repository uses custom licence terms based on MIT text plus an
+authorized-use-only restriction. See [NOTICE.md](NOTICE.md). Questions about
+whether a planned distribution, jurisdiction, or use is lawful should be
+reviewed by qualified counsel; maintainers cannot grant permission to test
+third-party systems.
