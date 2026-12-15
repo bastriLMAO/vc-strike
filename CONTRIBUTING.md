@@ -52,3 +52,23 @@ A pull request should include:
 ## Reporting a vulnerability in VC-Strike
 
 Follow [SECURITY.md](SECURITY.md). Do not publish exploitable details about a vulnerability in the tool itself before maintainers have had an opportunity to respond.
+
+## Contribution licence and provenance
+
+By submitting a contribution, you represent that:
+
+- you created the contribution or otherwise have the legal right to submit it;
+- the contribution does not knowingly include confidential customer data,
+  credentials, proprietary code, or material copied from an unlicensed source;
+- you agree that the contribution may be distributed under the complete custom
+  terms in [LICENSE](LICENSE), including its authorized-use restriction; and
+- you have identified any third-party code or substantial adapted material and
+  supplied its source, copyright notice, and licence.
+
+Do not paste code from public repositories merely because it is publicly
+visible. Public availability is not a licence grant. Add material attribution
+to [NOTICE.md](NOTICE.md) when required.
+
+Never commit `vc-strike-accounts.json`, `vc-strike-ui.json`, real target
+addresses, customer names, credentials, exported VMs, assessment reports, or
+unsanitized screenshots.
