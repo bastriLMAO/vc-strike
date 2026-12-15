@@ -1,25 +1,25 @@
-# 安全政策
+# Security Policy
 
-## 报告 VC-Strike 自身的安全问题
+## Reporting a security issue in VC-Strike
 
-如果你发现本工具自身存在安全缺陷（如命令注入、路径处理问题、
-反序列化、供应链问题等），请**私下**披露：
+If you find a vulnerability in VC-Strike itself—such as command injection, unsafe path handling, deserialization, credential exposure, or a supply-chain issue—report it privately:
 
-1. 通过 GitHub Security Advisories（仓库 Security 标签 → Report a vulnerability），
-   或
-2. 联系仓库所有者（chu0119）。
+1. Use **GitHub Security Advisories → Report a vulnerability** for this repository, or
+2. Contact the repository owner privately.
 
-请勿在公开 issue 中发布可利用细节。我们会在确认后 72 小时内响应。
+Do not publish exploitable details in a public issue. Maintainers should acknowledge a confirmed report within 72 hours where practical.
 
-## 关于"利用公开漏洞"的性质说明
+## Published-vulnerability assessment code
 
-本仓库是面向**授权测试**的安全工具，包含针对 CVE-2026-59309 /
-CVE-2026-59310 的利用代码 —— 这是红队/渗透测试工具的正常形态，
-不属于需要私下披露的安全问题。相关漏洞均已由厂商公开通告并提供了
-补丁（VMSA-2026-0006）。
+VC-Strike is an authorized security-assessment tool containing validation logic for publicly disclosed CVE-2026-59309 and CVE-2026-59310. The presence of that assessment code is expected and is not, by itself, a vulnerability in this repository.
 
-## 合规提醒
+## Responsible-use requirements
 
-- 仅对已获书面授权的目标使用。
-- 使用前完成 `selftest`，使用后按 ⑥ 清理中心 复原目标。
-- 各国法律对未授权访问均有刑事/民事处罚，请自担风险。
+- Use the tool only against targets covered by written authorization.
+- Define permitted hosts, ports, actions, evidence collection, and cleanup in the rules of engagement.
+- Run `python -m vcstrike selftest` before an assessment.
+- Prefer minimum-impact validation.
+- Preserve evidence before cleanup.
+- Remove all assessment artifacts and restore changed accounts.
+- Protect logs, reports, exported VMs, and credential files as sensitive data.
+- Follow applicable criminal, civil, privacy, and contractual requirements.
