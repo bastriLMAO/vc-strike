@@ -1,4 +1,4 @@
-"""目标指纹与批量探测（仅探测，不利用）。"""
+"""Target discovery and batch fingerprinting without exploitation."""
 import re
 import socket
 
@@ -21,7 +21,7 @@ def http_get(host, port, path, timeout=8, proxy=None, tls_on=True):
     scheme = "https" if tls_on else "http"
     url = "%s://%s:%d%s" % (scheme, host, port, path)
     import ssl
-    ctx = ssl._create_unverified_context()   # vCenter 自签证书，见 README 安全说明
+    ctx = ssl._create_unverified_context()   # vCenter commonly uses a self-signed certificate; see the README
     handlers = [urllib.request.ProxyHandler(
         {"http": proxy, "https": proxy} if proxy else {})]
     hs = [urllib.request.HTTPSHandler(context=ctx)] if tls_on else []
@@ -37,7 +37,7 @@ def http_get(host, port, path, timeout=8, proxy=None, tls_on=True):
 
 
 def api_version(host, proxy=None):
-    """/sdk/vimServiceVersions.xml → API 命名空间版本（非 build，仅指纹参考）。"""
+    """Read the API namespace version; this is not a build number."""
     st, body = http_get(host, 443, "/sdk/vimServiceVersions.xml", proxy=proxy)
     if st != 200:
         return None
@@ -46,7 +46,7 @@ def api_version(host, proxy=None):
 
 
 def probe_target(host, proxy=None, timeout=6, log=lambda s: None):
-    """单目标指纹：端口面 + API 版本 + rootDSE SASL 机制。"""
+    """Fingerprint one target using exposed ports, API version, and rootDSE SASL mechanisms."""
     res = {"host": host}
     for p in ("443", "5480", "514tcp", "1514", "389", "636", "2020"):
         res[p] = False
@@ -68,17 +68,17 @@ def probe_target(host, proxy=None, timeout=6, log=lambda s: None):
                 res["dse_port"] = port
                 break
             except Exception as e:
-                log("[!] %s:%d rootDSE 失败: %s" % (host, port, e))
+                log("[!] %s:%d rootDSE failed: %s" % (host, port, e))
     notes = []
     if res["514tcp"] or res["5480"]:
-        notes.append("59310 攻击面可达(syslog/VAMI)")
+        notes.append("59310 surface reachable (syslog/VAMI)")
     if res["mechs"] and "SRP" in res["mechs"]:
-        notes.append("59309 SRP 机制开启")
+        notes.append("59309 SRP mechanism enabled")
     elif res["mechs"] is not None:
         notes.append("SASL=%s" % res["mechs"])
-    res["conclusion"] = "；".join(notes) or ("开放端口: %s" %
+    res["conclusion"] = "; ".join(notes) or ("Open ports: %s" %
         ",".join(p for p in ("443", "5480", "514tcp", "1514", "389", "636", "2020")
-                 if res.get(p)) or "无")
+                 if res.get(p)) or "none")
     return res
 
 

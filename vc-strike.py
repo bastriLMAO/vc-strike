@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""VC-Strike 启动器（等价 python -m vcstrike；无参数启动 GUI）。
+"""VC-Strike launcher equivalent to python -m vcstrike; starts the GUI when invoked without arguments.
 
-仅限已获书面授权的渗透测试 / 漏洞验证 / 防御研究使用。
+Use only for authorized penetration testing, vulnerability validation, and defensive research.
 """
 import os
 import sys

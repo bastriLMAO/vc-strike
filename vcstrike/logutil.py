@@ -1,14 +1,14 @@
-"""运行日志：全程记录到 exe/脚本同目录下的日志文件。
+"""Runtime logging to a file beside the executable or source launcher.
 
-用途：测试结束后把日志文件直接交给维护者，即可基于真实运行数据做
-二次加固与修复。文件命名 `vc-strike-<tag>-<时间戳>.log`，每次运行一个。
+Purpose: retain operational evidence for troubleshooting and maintenance.
+Each run creates `vc-strike-<tag>-<timestamp>.log`.
 
-记录范围：
-  - 环境头（版本 / 系统 / DPI 缩放 / 是否打包运行）
-  - GUI 日志面板的全部条目（操作、结果、报错）
-  - CLI 模式下所有 print 输出（stdout/stderr Tee）
-  - 未处理异常的完整堆栈（excepthook）
-  - C2 会话的原始输出流（ANSI 已剥离，见 c2.Session._reader）
+Recorded data:
+  - environment header, version, platform, DPI, and packaging mode
+  - GUI operations, results, and errors
+  - CLI stdout/stderr output
+  - full unhandled-exception tracebacks
+  - normalized session output with ANSI sequences removed
 """
 import os
 import sys
@@ -20,7 +20,7 @@ _state = {"fh": None, "path": None}
 
 
 def log_dir():
-    """日志目录：exe 同目录（打包运行）或当前目录（源码运行）。"""
+    """Return the executable directory when packaged, otherwise the working directory."""
     if getattr(sys, "frozen", False):
         return os.path.dirname(os.path.abspath(sys.executable))
     return os.getcwd()
@@ -31,7 +31,7 @@ def path():
 
 
 def start(tag="run"):
-    """打开本次运行的日志文件；已在记录中则返回现有路径（幂等）。"""
+    """Open this run's log file or return the existing path if already started."""
     with _lock:
         if _state["fh"]:
             return _state["path"]
@@ -52,14 +52,14 @@ def start(tag="run"):
         else:
             return None
         if _state["path"] != os.path.join(candidates[0], os.path.basename(_state["path"])):
-            _write_locked("w", "首选日志目录不可写（%s），已回退: %s（%s）"
+            _write_locked("w", "Preferred log directory is not writable (%s); using %s (%s)"
                           % (candidates[0], _state["path"], last_err))
-        _write_locked("i", "== VC-Strike 会话开始 ==")
+        _write_locked("i", "== VC-Strike session started ==")
         return _state["path"]
 
 
 def _write_locked(level, msg):
-    """调用方必须已持有 _lock（start/finish 内部使用，避免非重入死锁）。"""
+    """Caller must hold _lock; used internally to avoid non-reentrant deadlocks."""
     fh = _state["fh"]
     if not fh:
         return
@@ -71,13 +71,13 @@ def _write_locked(level, msg):
 
 
 def write(level, msg):
-    """带时间戳与级别的条目。"""
+    """Write a timestamped, level-tagged entry."""
     with _lock:
         _write_locked(level, msg)
 
 
 def raw(chunk):
-    """无时间戳的原始文本（C2 会话流 / 堆栈 / Tee 输出）。"""
+    """Write raw text without a timestamp for session streams, tracebacks, or tee output."""
     if not chunk:
         return
     with _lock:
@@ -93,7 +93,7 @@ def raw(chunk):
             pass
 
 
-def finish(note="会话结束"):
+def finish(note="Session ended"):
     with _lock:
         _write_locked("i", "== %s ==" % note)
         fh = _state["fh"]
@@ -106,7 +106,7 @@ def finish(note="会话结束"):
 
 
 class StdoutTee:
-    """把 print 输出同步进日志文件（CLI 模式）。"""
+    """Mirror print output into the CLI log file."""
 
     def __init__(self, orig):
         self._orig = orig
@@ -136,7 +136,7 @@ def install_excepthook():
     def hook(t, v, tb):
         import io
         import traceback
-        write("!", "未处理异常: %r" % (v,))
+        write("!", "Unhandled exception: %r" % (v,))
         buf = io.StringIO()
         traceback.print_exception(t, v, tb, file=buf)
         raw(buf.getvalue())
