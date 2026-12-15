@@ -33,10 +33,20 @@ def _load(name, default):
 
 
 def _save(name, data):
+    """Write local state and restrict access to the current user where possible."""
+    path = _path(name)
     try:
-        with open(_path(name), "w", encoding="utf-8") as f:
+        flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC
+        fd = os.open(path, flags, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
             json.dump(data, f, ensure_ascii=False, indent=1)
-        return _path(name)
+        try:
+            os.chmod(path, 0o600)
+        except OSError:
+            # Windows ACLs are not represented by POSIX modes. Users must still
+            # protect the containing directory and remove files after testing.
+            pass
+        return path
     except Exception:
         return None
 
