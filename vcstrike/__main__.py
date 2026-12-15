@@ -1,4 +1,4 @@
-"""python -m vcstrike 入口。"""
+"""Entry point for python -m vcstrike."""
 import sys
 
 from .cli import main
