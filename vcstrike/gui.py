@@ -32,8 +32,16 @@ from .syslog59310 import (build_rfc5424, check_write, write_file, plant_cron,
                           rce_readback, drop_webshell, traversal_app,
                           traversal_host, plant_revshell)
 from .postex import POSTEX_ACTIONS
-from .data import DETECTION_TEXT
+from .data_en import (
+    DETECTION_TEXT_EN as DETECTION_TEXT,
+    ABOUT_TEXT_EN as ABOUT_TEXT,
+    REFERENCES_EN as REFERENCES,
+)
+from .i18n_en import install_english_ui, tr
 from .c2 import SessionManager
+
+if tk is not None:
+    install_english_ui(tk, ttk, filedialog, messagebox)
 
 COLORS = {
     # 浅色专业主题（常规安全工具风格）：白底、高对比、原生控件
@@ -274,7 +282,8 @@ class ToolApp:
     _LEAD = re.compile(r"^\[[+!widm~]\]\s*")
 
     def log(self, msg, level="i"):
-        # 日志文件里级别已有 [level] 标注，去掉消息自带的重复前缀
+        # Translate presentation text while preserving targets and identifiers.
+        msg = tr(msg)
         logutil.write(level, self._LEAD.sub("", msg, count=1))
         self.logq.put((level, msg))
 
@@ -2731,10 +2740,9 @@ class ToolApp:
         t = tk.Text(f, bg=COLORS["logbg"], fg=COLORS["fg"], relief="flat",
                     font=(self.font_family, 9))
         t.grid(row=1, column=0, sticky="nsew", pady=4)
-        from .data import ABOUT_TEXT, REFERENCES
         refs = "\n".join("- %s: %s" % (n, u) for n, u in REFERENCES)
         t.insert("1.0", ABOUT_TEXT + "\n\n" + DETECTION_TEXT +
-                 "\n\n【参考链接】\n" + refs)
+                 "\n\nReferences\n" + refs)
         t.configure(state="disabled")
 
 
@@ -2760,7 +2768,7 @@ def _open_url(url):
 
 def run_gui():
     if tk is None:
-        print("未找到 tkinter（无显示环境？）。请使用 CLI：python -m vcstrike --help")
+        print("Tkinter is unavailable (possibly a headless environment). Use the CLI: python -m vcstrike --help")
         return 1
     ensure_dpi_awareness()
     root = tk.Tk()
