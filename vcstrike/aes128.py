@@ -1,9 +1,10 @@
-"""纯 Python AES-128（仅加密；OFB 模式加解同构）。
+"""Pure-Python AES-128 encryption; OFB uses the same operation for encryption and decryption.
 
-[协议保真] SRP 安全层的保密算法固定为 aes-128-ofb（cyrus-sasl srp.c
-cipher_options 表），密钥取 K 前 16 字节 —— 与服务端 OpenSSL EVP 行为一致，
-不可替换。S-box 按 Rijndael 生成算法计算（见 _gen_sbox），并由
-FIPS-197 测试向量在 selftest/tests 中验证。
+Protocol fidelity: the SRP security layer fixes its confidentiality algorithm to
+AES-128-OFB in the Cyrus SASL srp.c cipher_options table. The first 16 bytes of
+K are used as the key to match the server's OpenSSL EVP behavior. The S-box is
+calculated with the Rijndael generation algorithm in _gen_sbox and validated
+against FIPS-197 vectors in the self-test and unit tests.
 """
 
 
@@ -65,7 +66,7 @@ def _aes128_expand(key):
 
 
 def aes128_encrypt_block(blk, rks):
-    """blk: 16 bytes（列主序同 FIPS-197 输入布局）。返回 16 bytes。"""
+    """Encrypt one 16-byte block using the FIPS-197 column-major state layout."""
     s = [blk[i] ^ rks[0][i] for i in range(16)]
     for rnd in range(1, 10):
         s = [SBOX[b] for b in s]                       # SubBytes
@@ -91,11 +92,11 @@ def aes128_encrypt_block(blk, rks):
 
 
 class AES128OFB:
-    """AES-128-OFB 流（OpenSSL EVP_aes_128_ofb 兼容：密钥取 K 前 16 字节）。"""
+    """AES-128-OFB stream compatible with OpenSSL EVP_aes_128_ofb; use the first 16 key bytes."""
 
     def __init__(self, key16, iv16):
         if len(key16) != 16 or len(iv16) != 16:
-            raise ValueError("AES-128-OFB 需要 16 字节 key 与 16 字节 IV")
+            raise ValueError("AES-128-OFB requires a 16-byte key and 16-byte IV")
         self._rk = _aes128_expand(key16)
         self._reg = bytes(iv16)
         self._ks = b""
