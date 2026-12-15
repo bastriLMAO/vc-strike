@@ -6,12 +6,12 @@
 
 **CVE-2026-59310** unauthenticated root RCE · **CVE-2026-59309** SRP authentication bypass
 
-[![Release](https://img.shields.io/github/v/release/chu0119/vc-strike?label=Release&color=2563eb&style=flat-square)](https://github.com/chu0119/vc-strike/releases)
-[![CI](https://github.com/chu0119/vc-strike/actions/workflows/ci.yml/badge.svg?style=flat-square)](https://github.com/chu0119/vc-strike/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/bastriLMAO/vc-strike?label=Fork%20Release&color=2563eb&style=flat-square)](https://github.com/bastriLMAO/vc-strike/releases)
+[![CI](https://github.com/bastriLMAO/vc-strike/actions/workflows/ci.yml/badge.svg?style=flat-square)](https://github.com/bastriLMAO/vc-strike/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/Python-3.8%2B-3776ab?style=flat-square)](https://python.org)
 [![Platform](https://img.shields.io/badge/Platform-Windows-0078d4?style=flat-square)](https://github.com/chu0119/vc-strike)
 [![Dependencies](https://img.shields.io/badge/Dependencies-Zero-success?style=flat-square)](https://github.com/chu0119/vc-strike)
-[![License](https://img.shields.io/badge/License-MIT%20%2B%20Authorization-green?style=flat-square)](LICENSE)
+[![License](https://img.shields.io/badge/License-Custom%20Authorized--Use-yellow?style=flat-square)](LICENSE)
 
 **GUI + CLI** · **Standard library only** · **Python 3.8+** · **Windows GUI**
 
@@ -22,6 +22,11 @@
 > [!WARNING]
 > **Use only for penetration tests, vulnerability validation, or defensive research covered by written authorization.**
 > Unauthorized access to computer systems may be a criminal offence. The operator is responsible for ensuring that every action is permitted by the applicable rules of engagement and law.
+
+> [!NOTE]
+> This is an English-localized community fork of [chu0119/vc-strike](https://github.com/chu0119/vc-strike).
+> Original work © 2026 chu0119 and contributors. See [NOTICE.md](NOTICE.md) for attribution,
+> third-party provenance, licence classification, and trademark information.
 
 ## Overview
 
@@ -228,10 +233,24 @@ Validate release files with the published SHA-256 checksums. PyInstaller executa
 - [Contributing](CONTRIBUTING.md)
 - [Security policy](SECURITY.md)
 - [Changelog](CHANGELOG.md)
+- [Notices and attribution](NOTICE.md)
 
-## Legal notice
+## Licence, attribution, and legal notice
 
-The source is provided under the [MIT License](LICENSE), but the license does not authorize access to systems you do not own or have explicit permission to test. Operators remain responsible for legal compliance, rules of engagement, evidence handling, cleanup, and reporting.
+This project is distributed under the custom terms in [LICENSE](LICENSE): the
+MIT licence text plus an additional authorized-use-only restriction that takes
+precedence in the event of conflict. It is not the unmodified MIT Licence and
+should not be represented as OSI-approved open-source software.
+
+This repository is an independent community fork and is not affiliated with,
+sponsored by, approved by, or endorsed by Broadcom, VMware, MITRE, the CVE
+Program, CNVD, or the authors of referenced research. Product and organization
+names are used descriptively and remain the property of their respective
+owners.
+
+Read [NOTICE.md](NOTICE.md) before redistribution or publication of binary
+releases. Operators remain responsible for legal compliance, written
+authorization, rules of engagement, evidence handling, cleanup, and reporting.
 
 ## References
 
