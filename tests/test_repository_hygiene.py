@@ -26,6 +26,23 @@ class RepositoryHygieneTests(unittest.TestCase):
         self.assertIn("192.0.2.10", ui_state)
         self.assertNotIn(r"C:\Users\", ui_state)
 
+    def test_tests_and_screenshot_tool_use_readable_english_source(self):
+        cjk = __import__("re").compile(r"[\u3400-\u9fff]")
+        paths = list((ROOT / "tests").glob("*.py")) + [ROOT / "tools_ui_shots.py"]
+        failures = []
+        for path in paths:
+            for number, line in enumerate(
+                path.read_text(encoding="utf-8").splitlines(), start=1
+            ):
+                if cjk.search(line):
+                    failures.append(f"{path.relative_to(ROOT)}:{number}")
+        self.assertEqual(
+            failures,
+            [],
+            "Literal CJK text remains in English-maintained source: "
+            + ", ".join(failures),
+        )
+
     def test_required_legal_files_are_present(self):
         for name in ("LICENSE", "NOTICE.md", "SECURITY.md"):
             self.assertTrue((ROOT / name).is_file(), name)
