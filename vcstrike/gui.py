@@ -2740,7 +2740,6 @@ class ToolApp:
         t = tk.Text(f, bg=COLORS["logbg"], fg=COLORS["fg"], relief="flat",
                     font=(self.font_family, 9))
         t.grid(row=1, column=0, sticky="nsew", pady=4)
-        from .data import ABOUT_TEXT, REFERENCES
         refs = "\n".join("- %s: %s" % (n, u) for n, u in REFERENCES)
         t.insert("1.0", ABOUT_TEXT + "\n\n" + DETECTION_TEXT +
                  "\n\nReferences\n" + refs)
