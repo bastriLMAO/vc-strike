@@ -9,14 +9,14 @@ directory:
 Both files are plaintext JSON and must be protected like assessment logs.
 Never commit or share them. Account data is intentionally excluded from the UI
 state file. On POSIX systems the writer requests owner-only permissions.
-"""本地持久化：UI 状态 + 账号库（与日志同目录，exe/脚本所在目录）。
+"""Local persistence for UI state and the assessment-account store.
 
-文件：
-  vc-strike-ui.json       —— 目标清单/端口/协议/代理/导出目录等界面状态
-  vc-strike-accounts.json —— 账号库（交付/创建的账户密码，多机共用）
+Files:
+  vc-strike-ui.json       —— targets, ports, protocol, proxy, and export directory
+  vc-strike-accounts.json —— assessment-account credentials
 
-⚠ 两者均为明文 JSON（红队便利性设计）：账号库含目标凭据，请与日志同等
-   级别保管，勿提交仓库、勿随意分享。机密字段不会写入 ui.json。
+Both files are plaintext JSON. Protect account credentials like assessment logs;
+   never commit or share them. Secret fields are excluded from ui.json.
 """
 import json
 import os
