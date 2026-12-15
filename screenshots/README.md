@@ -1,30 +1,27 @@
-# English interface screenshots
+# English interface previews
 
-Click any preview to open the original PNG at full resolution. GitHub may scale the
-preview to fit the page; the linked image retains its native resolution.
+These images contain **English text only** and use synthetic, non-routable example
+data. They are SVG files, so they remain sharp and readable at any zoom level.
+Click any preview to open it at full resolution.
 
-| Interface view | Full-resolution preview |
+| Interface view | Scalable preview |
 |---|---|
-| Targets & Discovery | [![Targets and discovery screen](gui-targets.png)](gui-targets.png?raw=1) |
-| CVE-2026-59310 validation | [![CVE-2026-59310 validation screen](gui-59310.png)](gui-59310.png?raw=1) |
-| CVE-2026-59309 validation | [![CVE-2026-59309 validation screen](gui-59309.png)](gui-59309.png?raw=1) |
-| Sessions and terminal | [![Sessions and terminal screen](gui-c2.png)](gui-c2.png?raw=1) |
-| Post-assessment evidence | [![Post-assessment evidence screen](gui-postex.png)](gui-postex.png?raw=1) |
-| Cleanup | [![Cleanup screen](gui-cleanup.png)](gui-cleanup.png?raw=1) |
-| Detection & Hardening | [![Detection and hardening screen](gui-detect.png)](gui-detect.png?raw=1) |
-| Guided Assessment | [![Guided assessment screen](gui-chain.png)](gui-chain.png?raw=1) |
-| vSphere Inventory | [![vSphere inventory screen](gui-vops.png)](gui-vops.png?raw=1) |
+| Targets & Discovery | [![Targets & Discovery English interface preview](gui-targets.svg)](gui-targets.svg?raw=1) |
+| CVE-2026-59310 Validation | [![CVE-2026-59310 Validation English interface preview](gui-59310.svg)](gui-59310.svg?raw=1) |
+| CVE-2026-59309 Validation | [![CVE-2026-59309 Validation English interface preview](gui-59309.svg)](gui-59309.svg?raw=1) |
+| Sessions & Terminal | [![Sessions & Terminal English interface preview](gui-c2.svg)](gui-c2.svg?raw=1) |
+| Post-Assessment Evidence | [![Post-Assessment Evidence English interface preview](gui-postex.svg)](gui-postex.svg?raw=1) |
+| Cleanup Center | [![Cleanup Center English interface preview](gui-cleanup.svg)](gui-cleanup.svg?raw=1) |
+| Detection & Hardening | [![Detection & Hardening English interface preview](gui-detect.svg)](gui-detect.svg?raw=1) |
+| Guided Assessment | [![Guided Assessment English interface preview](gui-chain.svg)](gui-chain.svg?raw=1) |
+| vSphere Inventory | [![vSphere Inventory English interface preview](gui-vops.svg)](gui-vops.svg?raw=1) |
 
-## Regenerating the images
+## About these images
 
-On Windows, run:
+The previews document the layout and English terminology without exposing a live
+target, credentials, or customer data. They replace the older raster screenshots
+that contained untranslated interface and sample-data text.
 
-```powershell
-python tools_ui_shots.py screenshots
-```
-
-The generator uses synthetic example data, captures the English interface at native
-window resolution, and overwrites the nine files above. Generate screenshots only in
-an owned or explicitly authorized laboratory. Before committing, verify that no real
-hostnames, addresses, usernames, credentials, customer names, or other identifying
-information appear in the images.
+The Windows screenshot helper remains available as `tools_ui_shots.py` for maintainers
+who later need native captures. Any replacement images must use synthetic data and
+must not contain identifying or secret information.
