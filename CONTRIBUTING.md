@@ -1,37 +1,54 @@
-# 贡献指南
+# Contributing
 
-感谢关注 VC-Strike！贡献前请先阅读：
+Thank you for your interest in VC-Strike.
 
-## 前提
+## Before contributing
 
-1. **授权背景**：涉及利用逻辑的 issue/PR，请说明你的授权场景
-   （自建实验环境 / 客户授权渗透 / 防御研究）。与漏洞利用无关的
-   bug 修复、文档、UI 改进无需说明。
-2. **安全边界**：不接受以下方向的贡献（见 README 安全边界一节）：
-   ESXi 破坏类操作、隐蔽持久化/beacon、免杀与检测规避。
+1. **Authorization context:** Issues or pull requests that change vulnerability-validation behavior must describe the authorized setting in which the change was developed, such as an owned laboratory, an authorized customer assessment, or defensive research. This is not required for unrelated bug fixes, documentation, localization, or UI improvements.
+2. **Safety boundaries:** Contributions must not add ESXi destruction, ransomware-like actions, stealth persistence or beacons, security-product evasion, target log deletion, or destructive bulk operations.
 
-## 开发
+## Development
 
 ```bash
-git clone https://github.com/chu0119/vc-strike.git
+git clone https://github.com/bastriLMAO/vc-strike.git
 cd vc-strike
-python -m vcstrike selftest            # 必须全绿
-python -m unittest discover -s tests   # 必须全绿
-python vc-strike.py                    # GUI 冒烟
+
+python -m vcstrike selftest
+python -m unittest discover -s tests -v
+python vc-strike.py
 ```
 
-- 目标：Python 3.8+，**仅标准库**（新增依赖需在 issue 中讨论）。
-- 纯 Python AES / BER / SRP 属于协议保真实现，修改前请阅读
-  `vcstrike/aes128.py`、`vcstrike/srp59309.py` 的注释与
-  `docs/漏洞分析.md`，并保持 `selftest` 的 FIPS-197 向量通过。
-- 新功能请同时提供 CLI 子命令与 GUI 入口（保持二者能力等价）。
+Project requirements:
 
-## 提交
+- Python 3.8 or later
+- Standard library only; discuss any proposed dependency in an issue first
+- Preserve the FIPS-197 AES self-test and BER/SRP protocol tests
+- Keep the GUI and CLI aligned when adding user-facing functionality
+- Update the English documentation and cleanup guidance when behavior changes
 
-- 分支：`feat/xxx`、`fix/xxx`、`docs/xxx`。
-- Commit 信息：中英文均可，说明动机与影响。
-- PR 请附带：改动说明、自检/测试输出、（涉及利用时）验证环境说明。
+Before modifying protocol code, review:
 
-## 报告工具自身的安全问题
+- `vcstrike/aes128.py`
+- `vcstrike/srp59309.py`
+- [Vulnerability analysis](docs/vulnerability-analysis.md)
 
-见 [SECURITY.md](SECURITY.md)。
+## Branches and commits
+
+Suggested branch names:
+
+- `feat/<name>`
+- `fix/<name>`
+- `docs/<name>`
+
+A pull request should include:
+
+- Motivation and scope
+- Security and compatibility impact
+- Test output
+- Description of the authorized validation environment when relevant
+- Screenshots for visible GUI changes
+- Cleanup considerations for new target-side artifacts
+
+## Reporting a vulnerability in VC-Strike
+
+Follow [SECURITY.md](SECURITY.md). Do not publish exploitable details about a vulnerability in the tool itself before maintainers have had an opportunity to respond.
