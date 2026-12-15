@@ -12,3 +12,5 @@ VC-Strike documentation is maintained in English.
 - [Changelog](../CHANGELOG.md)
 
 The GitHub Wiki is currently empty. These version-controlled documents are the canonical project wiki and should be updated in the same pull request as any behavior change.
+- [Publication and release checklist](publication-checklist.md)
+- [Notices and attribution](../NOTICE.md)
