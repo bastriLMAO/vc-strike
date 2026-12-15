@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""VC-Strike 纯 GUI 启动器（打包 windowed exe 用，无控制台）。"""
+"""GUI-only VC-Strike launcher for packaging as a windowed executable without a console."""
 import sys
 
 from vcstrike.gui import run_gui
