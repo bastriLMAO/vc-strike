@@ -8,13 +8,13 @@ build/
 dist/
 *.spec
 
-# 工具运行产物
+# Tool-generated runtime artifacts
 *.log
 *.csv
 output/
 results/
 
-# 本地安全工具缓存
+# Local security-tool cache
 .mimosa/
 
 # IDE / OS
@@ -22,3 +22,12 @@ results/
 .vscode/
 .DS_Store/
 Thumbs.db
+
+
+# VC-Strike runtime state (may contain targets, credentials, and local paths)
+vc-strike-accounts.json
+vc-strike-ui.json
+
+# Keep clearly synthetic templates
+!vc-strike-accounts.example.json
+!vc-strike-ui.example.json
