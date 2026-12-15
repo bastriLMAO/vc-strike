@@ -204,7 +204,7 @@ def parse_ldap_result(val):
     for i, (tag, v) in enumerate(ber_children(val)):
         if tag == 0x0A and code is None:
             code = int.from_bytes(v, "big")
-        elif tag == 0x04 and i != 1:      # 跳过 matchedDN
+        elif tag == 0x04 and i != 1:      # Skip matchedDN
             diag = v
     return code, diag
 
