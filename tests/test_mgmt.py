@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""mgmt.VCenterRest 离线桩测试（本地 HTTP 桩，覆盖 v1.5.0 新增面）。"""
+"""Offline stub tests for mgmt.VCenterRest (local HTTP stub covering the v1.5.0 additions)."""
 import json
 import threading
 import http.server
@@ -61,7 +61,7 @@ class _Stub(http.server.BaseHTTPRequestHandler):
                                        "memory_size_MiB": None,
                                        "guest_OS": "ubuntu64Guest"}})
         elif self.path == "/rest/vcenter/vm/vm-1/snapshot":
-            # 6.5/6.7 裸列表形态
+            # 6.5/6.7 bare-list shape
             self._json(200, {"value": [
                 {"name": "pre-patch", "create_time": "2026-05-01T00:00:00Z",
                  "state": "POWERED_OFF"}]})
@@ -95,7 +95,7 @@ class TestMgmtRest(unittest.TestCase):
         self.assertEqual(c.token, SESSION)
         rows = c.vms()
         self.assertEqual(len(rows), 1)
-        name, power, cpu, mem, vmid = rows[0]      # 5 元组（P0 契约）
+        name, power, cpu, mem, vmid = rows[0]      # 5-tuple (P0 contract)
         self.assertEqual((name, power, cpu, mem, vmid),
                          ("web01", "POWERED_OFF", "2", "4096", "vm-1"))
         c.logout()
@@ -104,20 +104,21 @@ class TestMgmtRest(unittest.TestCase):
         c = self._client()
         with self.assertRaises(MgmtError) as ctx:
             c.login("user@d.local", "WRONG")
-        self.assertIn("认证失败", str(ctx.exception))
+        # Preserve the current localized runtime message without literal CJK source.
+        self.assertIn("\u8ba4\u8bc1\u5931\u8d25", str(ctx.exception))
 
     def test_vm_detail_none_filtered(self):
         c = self._client()
         c.login("user@d.local", "pw")
         d = c.vm_detail("vm-1")
-        self.assertNotIn("memory_size_MiB", d)     # None 值过滤
+        self.assertNotIn("memory_size_MiB", d)     # Filter None values
         self.assertEqual(d["guest_OS"], "ubuntu64Guest")
 
     def test_snapshots_list_shape(self):
         c = self._client()
         c.login("user@d.local", "pw")
         snaps = c.vm_snapshots("vm-1")
-        self.assertEqual(snaps[0][0], "pre-patch")  # 裸列表形态兼容
+        self.assertEqual(snaps[0][0], "pre-patch")  # Bare-list compatibility
         c.logout()
 
     def test_power_stop_body_and_204(self):
@@ -126,7 +127,7 @@ class TestMgmtRest(unittest.TestCase):
         ok, detail = c.power_set("vm-1", "stop")
         self.assertTrue(ok)
         body = _Stub.seen.get("post:/rest/vcenter/vm/vm-1/power/stop", b"")
-        self.assertIn(b'"action": "stop"', body)    # 6.x stop 必带 action body
+        self.assertIn(b'"action": "stop"', body)    # 6.x stop requires an action body
         c.logout()
 
     def test_power_unknown_action_no_post(self):
@@ -135,14 +136,14 @@ class TestMgmtRest(unittest.TestCase):
         before = dict(_Stub.seen)
         with self.assertRaises(MgmtError):
             c.power_set("vm-1", "format")
-        self.assertEqual(_Stub.seen, before)        # 未发出任何 POST
+        self.assertEqual(_Stub.seen, before)        # No POST was issued
         c.logout()
 
     def test_logout_swallows_and_clears(self):
         c = self._client()
         c.login("user@d.local", "pw")
         c._req = lambda *a, **k: (_ for _ in ()).throw(MgmtError("net down"))
-        c.logout()                                   # 不抛异常
+        c.logout()                                   # Must not raise
         self.assertIsNone(c.token)
 
 
