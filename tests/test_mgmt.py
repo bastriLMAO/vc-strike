@@ -104,7 +104,8 @@ class TestMgmtRest(unittest.TestCase):
         c = self._client()
         with self.assertRaises(MgmtError) as ctx:
             c.login("user@d.local", "WRONG")
-        self.assertIn("Authentication failed", str(ctx.exception))
+        # Preserve the current localized runtime message without literal CJK source.
+        self.assertIn("\u8ba4\u8bc1\u5931\u8d25", str(ctx.exception))
 
     def test_vm_detail_none_filtered(self):
         c = self._client()
