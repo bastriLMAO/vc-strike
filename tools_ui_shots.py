@@ -1,7 +1,7 @@
-"""UI 审查辅助：启动 GUI、填充示例数据、逐页签截图（不走网络）。
+"""UI review helper: launch the GUI, populate synthetic data, and capture each tab (offline).
 
-用法: python tools_ui_shots.py <输出目录>
-截图用 PowerShell CopyFromScreen，无第三方依赖。
+Usage: python tools_ui_shots.py <output-directory>
+Screenshots use PowerShell CopyFromScreen and require no third-party dependencies.
 """
 import os
 import subprocess
@@ -29,7 +29,7 @@ def capture(x, y, w, h, path):
 
 
 def window_rect(root):
-    """用 Win32 取窗口物理矩形（含标题栏）——不受 Tk 逻辑坐标/DPI 虚拟化影响。"""
+    """Use Win32 to get the physical window rectangle (including title bar), avoiding Tk logical coordinates and DPI virtualization."""
     import ctypes
 
     class RECT(ctypes.Structure):
@@ -53,21 +53,21 @@ def main(outdir, size=None):
     os.makedirs(outdir, exist_ok=True)
     ensure_dpi_awareness()
     root = tk.Tk()
-    app = ToolApp(root)          # 窗口尺寸由 ToolApp 按 DPI 自适应决定
+    app = ToolApp(root)          # ToolApp chooses a DPI-aware window size
     if size:
         root.geometry("%s+60+40" % size)
     root.update_idletasks()
     root.update()
 
-    # ---- 填充代表性示例数据（不联网） ----
-    app.log("[i] VC-Strike v1.0.0 就绪（示例截图数据）", "i")
-    app.log("[+] 10.0.0.10 → 59310 攻击面可达(syslog/VAMI)；59309 SRP 机制开启", "+")
-    app.log("[!] 10.0.0.22 → 389 拒绝连接", "!")
-    app.log("[*] RCE(回显) → 10.0.0.10 : id; hostname", "m")
-    app.log("[+] 命令输出已取回（128 字节）", "+")
-    for h, concl in (("10.0.0.10", "59310 攻击面可达(syslog/VAMI)；59309 SRP 机制开启"),
-                     ("10.0.0.22", "开放端口: 443,5480"),
-                     ("vcsa.lab.local", "59309 SRP 机制开启")):
+    # ---- Populate representative synthetic data (offline) ----
+    app.log("[i] VC-Strike v1.0.0 ready (synthetic screenshot data)", "i")
+    app.log("[+] 10.0.0.10 → 59310 surface reachable (syslog/VAMI); 59309 SRP enabled", "+")
+    app.log("[!] 10.0.0.22 → 389 connection refused", "!")
+    app.log("[*] RCE(output) → 10.0.0.10 : id; hostname", "m")
+    app.log("[+] Command output retrieved (128 bytes)", "+")
+    for h, concl in (("10.0.0.10", "59310 surface reachable (syslog/VAMI); 59309 SRP enabled"),
+                     ("10.0.0.22", "Open ports: 443,5480"),
+                     ("vcsa.lab.local", "59309 SRP enabled")):
         app.scan_tree.insert("", "end", values=(
             h, "●", "●", "", "●", "●", "", "●", "9.0.0.0",
             "SRP,DIGEST-MD5,PLAIN", "dc=vsphere,dc=local", concl))
@@ -77,10 +77,10 @@ def main(outdir, size=None):
     app.vpx_host.set("10.0.0.10")
     app.v510_lhost.set("10.0.0.5")
     app.v590_cbase.set("dc=vsphere,dc=local")
-    app.v590_info.insert("1.0", "身份: administrator@vsphere.local\nN: 1024 bit\n"
-                                "服务端选项: mda=SHA-1,replay_detection,integrity=HMAC-SHA-1\n"
-                                "客户端选项: mda=sha-1,integrity=hmac-sha-1,replay_detection\n"
-                                "安全层: HMAC-SHA-1（完整性）")
+    app.v590_info.insert("1.0", "Identity: administrator@vsphere.local\nN: 1024 bit\n"
+                                "Server options: mda=SHA-1,replay_detection,integrity=HMAC-SHA-1\n"
+                                "Client options: mda=sha-1,integrity=hmac-sha-1,replay_detection\n"
+                                "Security layer: HMAC-SHA-1 (integrity)")
     for dn, attrs in (("cn=administrator,cn=Users,dc=vsphere,dc=local",
                        "cn=administrator | userPrincipalName=administrator@vsphere.local"),
                       ("cn=pentest_ab12,cn=Users,dc=vsphere,dc=local",
@@ -94,18 +94,18 @@ def main(outdir, size=None):
     app.postex_out.insert("1.0", "uid=0(root) gid=0(root) groups=0(root)\n"
                                  "VMware vCenter Server 9.0.2.0 (Build 25148086)\n"
                                  "dcAccountDN: cn=vcadmin,ou=Domain Controllers,dc=vsphere,dc=local")
-    app.actions.append({"time": "10-01 10:23:01", "type": "59310-写入验证",
+    app.actions.append({"time": "10-01 10:23:01", "type": "59310 write validation",
                         "target": "10.0.0.10",
                         "detail": "/tmp/cve59310_check_ab12c3-syslog.log",
                         "cleanup": "rm -f /tmp/cve59310_check_ab12c3-syslog.log"})
 
-    names = ["01-目标与指纹", "02-CVE-2026-59310", "03-CVE-2026-59309",
-             "04-C2会话", "05-后渗透", "06-清理中心", "07-检测与加固",
-             "08-一键打通", "09-vSphere管理"]
+    names = ["gui-targets", "gui-59310", "gui-59309", "gui-c2",
+             "gui-postex", "gui-cleanup", "gui-detect", "gui-chain",
+             "gui-vops"]
     shots = []
     for i in range(9):
         app.nb.select(i)
-        # 强制窗口置顶 + 激活，防止截到其它窗口（Agent 审查发现的历史问题）
+        # Keep the window topmost and focused to prevent capturing another window
         root.attributes("-topmost", True)
         root.lift()
         root.focus_force()
@@ -114,7 +114,7 @@ def main(outdir, size=None):
         time.sleep(0.25)
         x, y, w, h = window_rect(root)
         p = os.path.join(outdir, "%s.png" % names[i])
-        capture(x + 8, y, w - 16, h - 16, p)   # 内缩去 DWM 阴影边
+        capture(x + 8, y, w - 16, h - 16, p)   # Inset to remove the DWM shadow border
         shots.append(p)
         print("captured:", p)
     root.attributes("-topmost", False)
