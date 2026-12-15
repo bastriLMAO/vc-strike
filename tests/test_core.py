@@ -1,4 +1,4 @@
-"""VC-Strike 单元测试（离线，CI 环境可跑，无网络/无 GUI 依赖）。"""
+"""VC-Strike unit tests (offline and CI-safe; no network or GUI dependencies)."""
 import unittest
 
 from vcstrike.aes128 import AES128OFB, _aes128_expand, aes128_encrypt_block
@@ -62,21 +62,21 @@ class TestSRP(unittest.TestCase):
         self.assertEqual(decide_client_options(so, "auto"),
                          "mda=sha-1,integrity=hmac-sha-1,replay_detection,"
                          "confidentiality=aes")
-        # plain 在有 mandatory 时不可行
+        # plain is invalid when a mandatory layer is present
         self.assertIsNone(decide_client_options(so, "plain"))
-        # 无 mandatory 时 plain = 空选项（明文层）
+        # without a mandatory layer, plain means empty options (cleartext layer)
         so2 = parse_server_options("")
         self.assertEqual(decide_client_options(so2, "plain"), "")
 
     def test_options_whitelist(self):
-        # srp.c cipher_options 表序 DES 在 AES 前：必须白名单过滤选 aes，
-        # 否则 bind 成功但安全层（仅实现 AES）永久失步
+        # srp.c lists DES before AES in cipher_options; allow-list filtering must select AES,
+        # otherwise bind succeeds but the AES-only security layer remains permanently out of sync
         so = parse_server_options(
             "mda=SHA-1,confidentiality=DES,confidentiality=AES,"
             "integrity=HMAC-SHA-1,mandatory=confidentiality")
         self.assertEqual(decide_client_options(so, "auto"),
                          "mda=sha-1,integrity=hmac-sha-1,confidentiality=aes")
-        # 需要的层不在白名单 → fail-fast
+        # a required layer outside the allow list must fail fast
         so2 = parse_server_options("confidentiality=DES,mandatory=confidentiality")
         self.assertIsNone(decide_client_options(so2, "auto"))
         so3 = parse_server_options("integrity=HMAC-MD5,mandatory=integrity")
@@ -90,7 +90,7 @@ class TestSRP(unittest.TestCase):
         pdu = op_search("dc=vsphere,dc=local", scope=0)
         self.assertEqual(B.unwrap(A.wrap(pdu)[4:]), pdu)
         self.assertEqual(A.unwrap(B.wrap(pdu)[4:]), pdu)
-        # 篡改检测
+        # Tamper detection
         frame = bytearray(A.wrap(pdu))
         frame[-1] ^= 0xFF
         with self.assertRaises(ValueError):
@@ -103,16 +103,16 @@ class TestSRP(unittest.TestCase):
         salt = b"S" * 16
         L = "mda=SHA-1,replay_detection"
         core = srp_mpi(N) + srp_mpi(2) + srp_os(salt) + srp_mpi(B) + srp_s(L)
-        for prefix in (b"", b"\x00"):      # srp.c 带 0x00；vmdird 布局可能不带
+        for prefix in (b"", b"\x00"):      # srp.c includes 0x00; the vmdird layout may omit it
             N2, g2, salt2, B2, L2 = parse_server_challenge(prefix + core)
             self.assertEqual((N2, g2, salt2, B2, L2.decode()), (N, 2, salt, B, L))
         with self.assertRaises(ValueError):
             parse_server_challenge(b"\x99" * 32)
 
     def test_parse_challenge_vmdird_4byte_prefix(self):
-        """回放真实目标布局：creds = 4B BE 长度 + { 0x00 mpi(N) mpi(g) os(s)
-        mpi(B) utf8(L) }，N 用 RFC5054 2048 位素数（真实目标实测头 32B:
-        00000331000100ac6bdb41324a9a9b...，821 = 4 + 817）。"""
+        """Replay the observed target layout: creds = 4-byte BE length + { 0x00 mpi(N) mpi(g) os(s)
+        mpi(B) utf8(L) }; N uses the RFC 5054 2048-bit prime (observed 32-byte target header:
+        00000331000100ac6bdb41324a9a9b...; 821 = 4 + 817)."""
         import struct
         from vcstrike.srp59309 import parse_server_challenge
         N = int(
@@ -175,14 +175,14 @@ class TestLog(unittest.TestCase):
             logutil._state["path"] = None
             p = logutil.start("test")
             self.assertTrue(p and os.path.dirname(p) == d)
-            logutil.write("i", "hello 日志条目")
-            logutil.raw("raw 流文本\n")
+            logutil.write("i", "hello log entry")
+            logutil.raw("raw stream text\n")
             logutil.finish()
             content = open(p, encoding="utf-8").read()
-            self.assertIn("hello 日志条目", content)
-            self.assertIn("raw 流文本", content)
-            self.assertIn("会话开始", content)
-            self.assertIn("会话结束", content)
+            self.assertIn("hello log entry", content)
+            self.assertIn("raw stream text", content)
+            self.assertIn("session started", content)
+            self.assertIn("Session ended", content)
         finally:
             os.chdir(old)
             logutil._state["fh"] = None
@@ -200,14 +200,14 @@ class TestC2Prune(unittest.TestCase):
         with mgr._lock:
             mgr.sessions[s1.id] = s1
             mgr.sessions[s2.id] = s2
-        mgr._prune_duplicates(s2)          # 新会话 s2 到达 → 同源旧 s1 应被关闭
+        mgr._prune_duplicates(s2)          # new session s2 arrives; older s1 from the same source must be closed
         with mgr._lock:
             ids = set(mgr.sessions)
         self.assertIn(s2.id, ids)
         self.assertNotIn(s1.id, ids)
         self.assertFalse(s1.alive)
         self.assertTrue(s2.alive)
-        # 不同来源不受影响
+        # A different source is unaffected
         a3, _b3 = socket.socketpair()
         s3 = Session(a3, ("10.0.0.8", 333))
         with mgr._lock:
@@ -222,12 +222,12 @@ class TestC2Prune(unittest.TestCase):
 
 
 class TestChain(unittest.TestCase):
-    """chain.py 离线部分：lwregshell 转义还原 / DN 推导（合成样例，覆盖
-    内嵌引号与反斜杠两种转义路径）。"""
+    """Offline chain.py behavior: lwregshell escape restoration and DN derivation (synthetic samples covering
+    both embedded-quote and backslash escape paths)."""
 
     LINE_DN = ('"dcAccountDN"       REG_SZ          '
                '"cn=10.0.0.1,ou=Domain Controllers,dc=corp,dc=local"')
-    # lwregshell 输出：内嵌引号转义为反斜杠+引号，反斜杠转义为双反斜杠
+    # lwregshell output: embedded quotes use backslash+quote; backslashes use doubled backslashes
     LINE_PW = '"dcAccountPassword" REG_SZ          "S1nthetic-\\\"P@ss\\\\w0rd"'
 
     def test_parse_lwreg_value(self):
@@ -236,7 +236,7 @@ class TestChain(unittest.TestCase):
                          "cn=10.0.0.1,ou=Domain Controllers,"
                          "dc=corp,dc=local")
         self.assertEqual(parse_lwreg_value(self.LINE_PW), 'S1nthetic-"P@ss\\w0rd')
-        # 真实输出形态带 `+  ` 前缀（lwregshell）
+        # Observed lwregshell output includes a `+  ` prefix
         self.assertEqual(parse_lwreg_value("+  " + self.LINE_DN),
                          "cn=10.0.0.1,ou=Domain Controllers,"
                          "dc=corp,dc=local")
@@ -258,15 +258,15 @@ class TestChain(unittest.TestCase):
 class TestMgmt(unittest.TestCase):
     def test_report_markdown(self):
         from vcstrike.chain import ChainResult
-        r = ChainResult(True, "card-body", [("S0 指纹", True, "ok"),
+        r = ChainResult(True, "card-body", [("S0 \u6307\u7eb9", True, "ok"),
                                             ("S1", False, "a|b")],
                         upn="u@d", password="p", udn="cn=u,dn",
                         via="59310", elapsed=75, host="10.0.0.1",
                         identity="administrator@d")
         md = r.report_markdown()
-        self.assertIn("# VC-Strike 全链路测试报告", md)
-        self.assertIn("| S0 指纹 | ✅ | ok |", md)
-        self.assertIn("a\\|b", md)          # 管道符转义
+        self.assertIn("# VC-Strike \u5168\u94fe\u8def\u6d4b\u8bd5\u62a5\u544a", md)
+        self.assertIn("| S0 \u6307\u7eb9 | \u2705 | ok |", md)
+        self.assertIn("a\\|b", md)          # Pipe escaping
         self.assertIn("1m15s", md)
         self.assertIn("u@d", md)
 
@@ -301,7 +301,7 @@ class Test59310(unittest.TestCase):
     def test_has_srp(self):
         from vcstrike.berldap import has_srp
         self.assertTrue(has_srp(["GSSAPI", "SRP"]))
-        self.assertTrue(has_srp(["GSSAPI SRP"]))   # vmdird 单值含空格形态
+        self.assertTrue(has_srp(["GSSAPI SRP"]))   # vmdird single-value form containing a space
         self.assertFalse(has_srp(["GSSAPI"]))
         self.assertFalse(has_srp([]))
         self.assertFalse(has_srp(None))
